@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>장로교·감리교 사경회 및 평신도 운동 비교 시각화 앱</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .tab-btn { transition: all 0.18s ease; }
+    .tab-btn.active {
+      background-color: #1b365d;
+      color: #ffffff;
+      border-color: #1b365d;
+      box-shadow: 0 2px 6px rgba(27, 54, 93, 0.18);
+    }
+    .filter-chip.active {
+      background-color: #1b365d;
+      color: #ffffff;
+      border-color: #1b365d;
+    }
+    .highlight-common {
+      background-color: #fef3c7 !important;
+      border-left: 3px solid #d97706;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-[#1b365d] text-white border-b-4 border-[#c28e3a]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-amber-200 font-semibold mb-1">
+            석사학위논문 제Ⅵ장 · 장로교·감리교 사경회 및 평신도 운동 비교 시각화
+          </p>
+          <h1 class="text-xl sm:text-2xl font-bold leading-snug">
+            한국 초기 장로교와 감리교 평신도 운동 비교사적 대조 앱
+          </h1>
+          <p class="text-sm text-slate-200 mt-1">
+            공통점·차이점 · 교단별 성향 · 계층간 성향 · 남녀별 성향 · 평신도 운동 횟수 그래프 통합 아카이브
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="https://pgh3254-droid.github.io/sakyunghoe-map/" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/25 transition">
+            <span>제Ⅳ장 사경회 관계망 지도</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI 배너 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+        <div class="bg-white/10 rounded-lg p-3 border border-white/15">
+          <div class="text-xs text-slate-300">장로교 평양지부 개최 횟수</div>
+          <div class="text-lg sm:text-xl font-bold text-white mt-0.5">17회 → 191회</div>
+          <div class="text-[11px] text-amber-200 mt-0.5">1899~1907년 (한국인 인도 81.3%)</div>
+        </div>
+        <div class="bg-white/10 rounded-lg p-3 border border-white/15">
+          <div class="text-xs text-slate-300">1936년 장로교 전국 전일제</div>
+          <div class="text-lg sm:text-xl font-bold text-white mt-0.5">2,344회 · 178,318명</div>
+          <div class="text-[11px] text-amber-200 mt-0.5">당시 장로교 교인 50% 초과</div>
+        </div>
+        <div class="bg-white/10 rounded-lg p-3 border border-white/15">
+          <div class="text-xs text-slate-300">감리교 제도·여성 평등</div>
+          <div class="text-lg sm:text-xl font-bold text-white mt-0.5">1931년 여성 14명 안수</div>
+          <div class="text-[11px] text-amber-200 mt-0.5">20개 지방회 · 181개 구역 정례화</div>
+        </div>
+        <div class="bg-white/10 rounded-lg p-3 border border-white/15">
+          <div class="text-xs text-slate-300">『기독신보』 17면 보도 빈도</div>
+          <div class="text-lg sm:text-xl font-bold text-white mt-0.5">총 43건 (장 22 · 감 19)</div>
+          <div class="text-[11px] text-amber-200 mt-0.5">초교파 연합 2건 · 평안·경기 60.5%</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 내비게이션 탭 -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap gap-2">
+      <button type="button" data-tab="tab-overview" class="tab-btn active px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300">
+        1. 공통점과 차이점
+      </button>
+      <button type="button" data-tab="tab-denom" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">
+        2. 교단별 성향
+      </button>
+      <button type="button" data-tab="tab-class-gender" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">
+        3. 계층간·남녀별 성향
+      </button>
+      <button type="button" data-tab="tab-counts" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">
+        4. 평신도 운동 횟수 (그래프)
+      </button>
+      <button type="button" data-tab="tab-cite" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">
+        5. 연대기·논문 주소 연결
+      </button>
+    </div>
+  </nav>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- 탭 1: 공통점과 차이점 -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <!-- 핵심 공통점/차이점 3열 요약 카드 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1">양 교단 공통 토양</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">자발성과 ‘낮 공부·밤 부흥’</h3>
+          <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li>• 네비우스 원리(자립·자전·자치)와 자비량·‘날 연보’ 공유</li>
+            <li>• 농한기(11~3월) 집중 개최, 새벽·낮 사경·저녁 부흥회</li>
+            <li>• 성인 지도자반에서 출발해 청년·학생·여성층으로 확대</li>
+          </ul>
+        </div>
+        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-[#1b4965] uppercase tracking-wide mb-1">감리교 사경회 특성</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">웨슬리안 체험과 사회적 성화</h3>
+          <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li>• 속회·구역·연회 중심의 순회 및 소규모 집중 훈련형</li>
+            <li>• 등급별(6~7년급) 교육과정과 근대 학당·병원·계몽 연계</li>
+            <li>• 평신도 동수 대표제 및 여성 목사 안수(1931년 14명)</li>
+          </ul>
+        </div>
+        <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-[#8c2f39] uppercase tracking-wide mb-1">장로교 사경회 특성</div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">칼뱅주의 교리 정통과 치리회 조직</h3>
+          <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li>• 총회-노회-당회 위계 결합 및 대중 동원형(평양 5~7천명)</li>
+            <li>• 소요리문답·서면시험·10년 장기 커리큘럼 등 교리 무장</li>
+            <li>• 엄격주의 치리(연 13% 명부 제외)와 대규모 문서·전도 동원</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 10대 영역 통합 비교표 -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-[#1b365d]">&lt;표 Ⅵ-1&gt; 장로교·감리교 사경회 10대 영역 통합 비교표</h2>
+            <p class="text-xs text-slate-500 mt-0.5">논문 제Ⅵ장 및 3종 비교 사료 통합</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="table-search" type="search" placeholder="키워드 검색 (예: 여성, 날 연보, 치리)..."
+                   class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b365d] w-full sm:w-56" />
+            <button id="toggle-common" type="button"
+                    class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+              공통점 열 강조
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-4" id="domain-filters">
+          <button type="button" data-group="all" class="filter-chip active px-3 py-1 rounded-full text-xs font-medium border border-slate-300">전체 (10개)</button>
+          <button type="button" data-group="theology" class="filter-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-300 bg-white text-slate-700">교단·신학·성격</button>
+          <button type="button" data-group="people" class="filter-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-300 bg-white text-slate-700">세대·남녀·계층</button>
+          <button type="button" data-group="mission" class="filter-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-300 bg-white text-slate-700">지역·지향·치리·추이</button>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#1b365d] text-white">
+                <th class="p-3 font-semibold w-[16%] min-w-[120px]">비교 영역</th>
+                <th class="p-3 font-semibold w-[26%] min-w-[180px]">공통점 (공유 토양)</th>
+                <th class="p-3 font-semibold w-[29%] min-w-[210px] bg-[#16425b]">감리교 사경회</th>
+                <th class="p-3 font-semibold w-[29%] min-w-[210px] bg-[#7a2831]">장로교 사경회</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <p id="table-empty" class="hidden text-center text-sm text-slate-500 py-8">검색 조건에 맞는 항목이 없습니다.</p>
+      </div>
+    </section>
+
+    <!-- 탭 2: 교단별 성향 -->
+    <section id="tab-denom" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-[#1b365d]">교단별 5대 핵심 성향 프로파일 (5점 척도)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">1차 사료에 나타난 상대적 강조 강도 비교</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs">
+              <button type="button" data-radar="both" class="radar-btn px-2.5 py-1 bg-[#1b365d] text-white font-semibold">전체</button>
+              <button type="button" data-radar="meth" class="radar-btn px-2.5 py-1 bg-white text-slate-700 font-semibold">감리교</button>
+              <button type="button" data-radar="pres" class="radar-btn px-2.5 py-1 bg-white text-slate-700 font-semibold">장로교</button>
+            </div>
+          </div>
+          <div class="relative h-80 w-full">
+            <canvas id="chart-radar-profile"></canvas>
+          </div>
+        </article>
+
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-[#1b365d] mb-3">교단별 신학·직제·치리 성향 대조</h2>
+            <div class="space-y-3 text-sm">
+              <div class="p-3.5 rounded-lg bg-rose-50/70 border border-rose-200">
+                <div class="font-bold text-[#8c2f39] mb-1">장로교: 교리 정통성과 ‘영혼 구원’ 집중형</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  칼뱅주의 절대 주권·예정론·성경 무오성을 토대로 소요리문답과 자구적 성경 강해를 중시했다. 노회와 당회 치리 조직이 사경회와 맞물려 작동하며, 주일 성수·금주·금연 등 엄격주의 치리(매년 교인 약 13% 치리·명부 제외)로 ‘거룩한 소수’를 지향했다.
+                </p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-blue-50/70 border border-blue-200">
+                <div class="font-bold text-[#1b4965] mb-1">감리교: 웨슬리안 체험과 ‘사회 구원’ 확장형</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  아르미니우스주의 자유의지와 ‘뜨거운 마음(Heart Religion)’, 완전한 성화를 강조하며 회개·부흥과 생활 윤리(위생·절제·풍속 개량)를 결합했다. 속회·구역·연회 단위로 운영되며, 신신학 조류를 일부 수용하는 포용성과 근대 학당·병원 연계를 특징으로 한다.
+                </p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-800 mb-1">지역 거점 분화 (선교지 분할 원칙)</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  장로교는 평양·선천·재령 등 서북 지역 초대형 사경회를 견인하고 영남(대구·부산)·호남(전주·광주)으로 분산 확산한 반면, 감리교는 서울·인천·수원·개성·공주·원산 등 중부와 경기·충청·강원 내륙의 순회 구역 네트워크를 발달시켰다.
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 탭 3: 계층간 성향 & 남녀별 성향 -->
+    <section id="tab-class-gender" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 계층간 성향 -->
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded bg-amber-50 text-amber-800 mb-1">계층간 성향 비교</span>
+            <h2 class="text-lg font-bold text-[#1b365d]">평신도 계층 기반 및 교회 내 의결 구조</h2>
+          </div>
+          <div class="p-3.5 rounded-lg bg-amber-50/60 border border-amber-200 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-amber-900">공통 기반:</strong> 농민·상인 등 일반 평신도 대중이 주축을 이루며, 경제적 형편과 무관하게 자비량 원칙과 노동 시간을 바치는 ‘날 연보’로 헌신하는 공동체를 지향했다.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-lg border border-blue-200 bg-blue-50/40 space-y-1.5">
+              <div class="font-bold text-[#1b4965] text-sm">감리교 계층 성향</div>
+              <p class="text-slate-700 leading-relaxed">• 도시(경성·인천) 학생·청년 지식층과 농촌 서민·상인·노동 계층이 구역 사경회에서 폭넓게 결합</p>
+              <p class="text-slate-700 leading-relaxed">• 제물포 상인들의 주일 성수, 농민 생활 개량·교육 강조</p>
+              <p class="text-slate-700 leading-relaxed">• <strong>민주적 의결권:</strong> 세례교인 전체 투표로 임원 선출, 연회에 목회자와 동수의 평신도 대표 파송</p>
+            </div>
+            <div class="p-3.5 rounded-lg border border-rose-200 bg-rose-50/40 space-y-1.5">
+              <div class="font-bold text-[#8c2f39] text-sm">장로교 계층 성향</div>
+              <p class="text-slate-700 leading-relaxed">• 서북 지역의 자립적 농민·상인이 주축이며, 서울에서는 양반·왕실 계층까지 포섭</p>
+              <p class="text-slate-700 leading-relaxed">• <strong>직분자 중심 훈련:</strong> 조사·영수·장로·집사 등 교회 지도자 계층의 체계적 제직 양성</p>
+              <p class="text-slate-700 leading-relaxed">• 일반 농촌 신자 대상의 문자·성경 기초 교육 병행</p>
+            </div>
+          </div>
+          <div class="relative h-56 w-full pt-2">
+            <canvas id="chart-class-gender-score"></canvas>
+          </div>
+        </article>
+
+        <!-- 남녀별 성향 -->
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded bg-purple-50 text-purple-800 mb-1">남녀별 성향 비교</span>
+            <h2 class="text-lg font-bold text-[#1b365d]">여성 참여 역동성과 제도적 직제·의결권</h2>
+          </div>
+          <div class="p-3.5 rounded-lg bg-amber-50/60 border border-amber-200 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-amber-900">공통 기반:</strong> 초기 엄격한 내외법(휘장 분리·좌석 구분)을 존중하면서 여성 전용 부인사경회를 별도로 열어 한글 문맹 퇴치와 성경 교육, 의식 개혁을 이끌었다.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-lg border border-blue-200 bg-blue-50/40 space-y-1.5">
+              <div class="font-bold text-[#1b4965] text-sm">감리교 남녀 성향</div>
+              <p class="text-slate-700 leading-relaxed">• <strong>제도적 남녀평등 선도:</strong> 1930년 통합 총회 헌법에서 남녀 차별 철폐</p>
+              <p class="text-slate-700 leading-relaxed">• 1931년 송도(개성) 연회에서 <strong>여성 14명 목사 안수</strong> 및 연회 회원권 허용</p>
+              <p class="text-slate-700 leading-relaxed">• 전도부인·여성 교사들이 구역 사경회에서 직접 가르치며 영적 체험과 회개를 주도</p>
+            </div>
+            <div class="p-3.5 rounded-lg border border-rose-200 bg-rose-50/40 space-y-1.5">
+              <div class="font-bold text-[#8c2f39] text-sm">장로교 남녀 성향</div>
+              <p class="text-slate-700 leading-relaxed">• <strong>엄격한 남녀 구분 및 직제 제한:</strong> 남녀 반 분리 운영, 여성 장로 선출 및 안수 배제 고수</p>
+              <p class="text-slate-700 leading-relaxed">• <strong>압도적 여성 참여율:</strong> 전체 교인의 약 2/3 차지, 선천 여성사경회 1,200~2,602명 운집, 대구 부인 600여 명</p>
+              <p class="text-slate-700 leading-relaxed">• 여전도회·부인전도회 조직과 연계하여 연보 및 전도 자금을 직접 모금</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+            <strong>세대별 참여 특성 요약:</strong> 양 교단 모두 성인 평신도 지도자 훈련에서 출발해 유년주일학교와 청년층으로 확대되었다. 장로교는 노회 주교연합회 강습회와 기독면려청년회(C.E.) 전도대를, 감리교는 근대 학당(배재·이화·한영서원) 연계 및 엡윗청년회·학생 전용 수련회(Retreat)를 발전시켰다.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 탭 4: 평신도 운동 횟수 (그래프) -->
+    <section id="tab-counts" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 그래프 1: 평양지부 연도별 개최 횟수 -->
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-[#1b365d]">1) 장로교 평양 선교지부 연도별 사경회 개최 횟수 (1899~1907)</h3>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">1899년 17회 → 1900년 52회 → 1902년 107회 → 1907년 191회(참석자 1만여 명 돌파)</p>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-pyeongyang-trend"></canvas>
+          </div>
+        </article>
+
+        <!-- 그래프 2: 기독신보 보도 빈도 (교단별/지역별 전환) -->
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-[#1b365d]">2) 『기독신보』(1916~1927년 17면) 사경회 보도 횟수</h3>
+              <p class="text-xs text-slate-500 mt-0.5">발췌 지면 기준 총 43건 (전수 통계 아님)</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs">
+              <button type="button" id="btn-kdsb-denom" class="px-2.5 py-1 bg-[#1b365d] text-white font-semibold">교단별</button>
+              <button type="button" id="btn-kdsb-region" class="px-2.5 py-1 bg-white text-slate-700 font-semibold">지역별</button>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-kidokshinbo"></canvas>
+          </div>
+        </article>
+
+        <!-- 그래프 3: 1930년 평양 연합사경회 참석 규모 대비 -->
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-[#1b365d]">3) 1930년 1월 평양 지역 연합사경회 참석 규모 비교</h3>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">대중 집결형(장로교 5,000~7,000명) vs 지방·구역 집중 훈련형(감리교 300명)</p>
+          <div class="relative h-64 w-full">
+            <canvas id="chart-1930-scale"></canvas>
+          </div>
+        </article>
+
+        <!-- 그래프 4: 원자료 기반 주요 정량 지표 요약 -->
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-[#1b365d]">4) 1차 사료 확인 교단별 주요 집회·사역 횟수 요약</h3>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">KR(1895)·KMF(1910~1937)·비교 자료 확인 수치</p>
+          <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800">
+                  <th class="p-2.5 font-bold border-b border-slate-200">시기 / 교단</th>
+                  <th class="p-2.5 font-bold border-b border-slate-200">구분</th>
+                  <th class="p-2.5 font-bold border-b border-slate-200 text-right">확인된 횟수 / 규모</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2.5 font-semibold">1894~95 감리교</td><td class="p-2.5">서울 여성 전도인 집회</td><td class="p-2.5 text-right font-bold">6개월간 140회 (주 2회 여성예배)</td></tr>
+                <tr><td class="p-2.5 font-semibold">1895 장·감 합산</td><td class="p-2.5">전국 성경공부 회중</td><td class="p-2.5 text-right font-bold">42개 회중 · 주일학교 9개소(445명)</td></tr>
+                <tr><td class="p-2.5 font-semibold">1899~1907 장로교</td><td class="p-2.5">평양지부 지역 사경회</td><td class="p-2.5 text-right font-bold">17회 → 52회 → 107회 → 191회</td></tr>
+                <tr><td class="p-2.5 font-semibold">1920년대 감리교</td><td class="p-2.5">서울 지방 특별·연회 운영</td><td class="p-2.5 text-right font-bold">6개월 5회 · 20개 지방회 181개 구역</td></tr>
+                <tr><td class="p-2.5 font-semibold">1928~29 장로교</td><td class="p-2.5">겨울 평양 여성사경회</td><td class="p-2.5 text-right font-bold">238개 교회 개최</td></tr>
+                <tr><td class="p-2.5 font-semibold">1936 장로교</td><td class="p-2.5">전국 1주일 이상 전일제</td><td class="p-2.5 text-right font-bold">2,344회 (누적 178,318명)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">
+            ※ 감리교의 전국 단위 연간 총 개최 횟수는 제시된 1차 사료 내 전체 집계 수치가 확인되지 않아 연회·지방회 단위 확인 사례를 병기함.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 탭 5: 연대기 및 논문 주소 연결 -->
+    <section id="tab-cite" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-[#1b365d]">&lt;표 Ⅵ-2&gt; 1차 사료 기반 연대기별 전개 (1888~1936)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">KR · KMF · KM · 『기독신보』 교차 검증</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="timeline-filters">
+            <button type="button" data-denom="all" class="tl-filter active px-3 py-1 rounded-full text-xs font-semibold border border-[#1b365d] bg-[#1b365d] text-white">전체</button>
+            <button type="button" data-denom="meth" class="tl-filter px-3 py-1 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700">감리교</button>
+            <button type="button" data-denom="pres" class="tl-filter px-3 py-1 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700">장로교</button>
+            <button type="button" data-denom="common" class="tl-filter px-3 py-1 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700">장·감 공통/비교</button>
+          </div>
+        </div>
+        <div id="timeline-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold text-[#1b365d]">논문 삽입용 GitHub Pages 연결 주소 예시</h2>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <code id="gh-url-text" class="flex-1 bg-slate-50 px-3 py-2 rounded border border-slate-300 text-xs sm:text-sm text-[#1b365d] font-mono break-all">
+            https://pgh3254-droid.github.io/sakyunghoe-comparison/
+          </code>
+          <button type="button" id="copy-url-btn"
+                  class="px-3.5 py-2 rounded-lg bg-[#1b365d] hover:bg-[#142947] text-white text-xs font-semibold shrink-0 transition">
+            예시 주소 복사
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">
+          ※ 새 저장소 이름을 <code>sakyunghoe-comparison</code>으로 만들고 <code>index.html</code>을 올리시면 위 주소로 바로 열립니다. (저장소 이름이 다르면 마지막 부분만 변경해 주세요.)
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    복사되었습니다.
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    한국 감리교 평신도 운동의 역사적 고찰 · 제Ⅵ장 비교사적 대조 시각화 앱
+  </footer>
+
+  <script>
+    const COMPARISON_ROWS = [
+      { group: 'theology', area: '1. 교단별 운영 구조', common: '• 네비우스 원리 공유, 1888년경 성경공부반 출발 → 1903년 이후 부흥사경회 전환', meth: '• 웨슬리안 속회(Class Meeting)·구역(지방회)·연회 중심 순회·대사경회\n• 신앙 단계별 등급 사경회(6~7년급) 및 엡윗청년회 실무 주도', pres: '• 총회(선교지부)-노회(구역)-당회(지교회) 위계적 조직화\n• 사경회 직후 장로 장립식·제직회 조직·전도대 파송 연계' },
+      { group: 'theology', area: '2. 신학적 기반', common: '• 성경 중심 신앙 훈련과 말씀·기도의 결합, 자발적 회개 추구', meth: '• 웨슬리안 아르미니우스주의: 자유의지, 성령 충만, ‘뜨거운 마음’\n• 개인 회심과 ‘완전한 성화(사회적 성화)’ 지향', pres: '• 칼뱅주의 개혁신학: 하나님의 절대 주권, 예정론, 성경 무오성\n• 소요리문답 등 교리 순수성 수호 및 자구적 성경 강해' },
+      { group: 'theology', area: '3. 사경회 성격 및 일과', common: '• 농한기(11~3월) 집중 개최, 새벽기도·낮 성경공부·저녁 부흥회 이중 구조', meth: '• 체험·감성 집회와 생활 윤리·풍속 개량 결합\n• 근대 학당(배재·이화) 및 병원 사역과 전인적 연계', pres: '• 지적·교리적 성경 훈련과 영적 무장 지대\n• 등급별 분반(Graded System), 서면 시험, 광주 10년 장기 커리큘럼' },
+      { group: 'mission', area: '4. 지역별 분포 및 거점', common: '• 선교지 분할(Comity) 원칙에 따라 담당 거점 확산, 서북·경기 활발', meth: '• 중부(서울 정동·상동, 인천, 수원, 개성, 공주, 원산) 중심\n• 경기 남부·충청·강원 내륙 순회 네트워크, 1930년 평양 동서지방 300명', pres: '• 서북(평양·선천·재령) 초대형 사경회 + 영남·호남 전국 분산\n• 1930년 평양 연합사경회 5,000~7,000명, 1924 대구 부인 600여 명' },
+      { group: 'people', area: '5. 세대별 참여 특성', common: '• 성인 평신도 지도자 훈련에서 출발해 청장년·유년주일학교·학생층 확대', meth: '• 성인 교육과 근대 학당(배재·이화·한영서원)의 조기 결합\n• 엡윗청년회·주일학교 사범강습회 및 학생 전용 수련회(Retreat)', pres: '• 초기 조사·영수 등 성인 남성 지도자반에서 개교회 성인 확산\n• 노회 주교연합회 강습회 및 기독면려청년회(C.E.) 전도대 활동' },
+      { group: 'people', area: '6. 남녀 성향 및 직제', common: '• 초기 내외법 존중, 여성 전용 사경회로 문맹 퇴치 및 의식 개혁 유도', meth: '• 1930년 통합 총회 헌법 남녀차별 철폐, 1931년 송도 연회 여성 14명 안수\n• 전도부인·여성 교사들이 구역 사경회 직접 교수 및 핵심 주체 활동', pres: '• 엄격한 남녀 반 분리, 여성 장로·목사 안수 배제 고수\n• 교인 약 2/3가 여성(선천 1,200~2,602명), 여전도회 자금 직접 모금' },
+      { group: 'people', area: '7. 계층간 성향 및 의결권', common: '• 농민·상인 대중이 주축, 자비량과 ‘날 연보’로 시간·노동 헌신', meth: '• 도시 학생·지식층 + 서민·상인·농민 생활 윤리 결합\n• 세례교인 전체 투표 임원 선출 및 연회 목회자 동수 평신도 대표 파송', pres: '• 서북 자립 농민·상인 주축 + 서울 양반·왕실 계층 포섭\n• 조사·영수·장로 등 직분자 중심 제직 훈련 체계화' },
+      { group: 'mission', area: '8. 선교 지향 및 헌신', common: '• 사경회 은혜를 전도 실천과 교회 설립(‘날 연보’)으로 연결', meth: '• 외연적 확장: 복음 전파 + 사회 개혁·계몽(학교·진료소·복지관)\n• 에큐메니컬 연합 및 1930년 기독교조선감리회 독립 자치 창설', pres: '• 내집중적 동원: 영혼 구원·개교회 설립 단일 목표, 적극적 문서 선교\n• 1910 부산 날 연보 3,501일·마가복음 9,334권, 1925 평양 10만 일' },
+      { group: 'mission', area: '9. 윤리 및 치리 기준', common: '• 주일 성수, 금주·금연, 우상 숭배 및 축첩 배격 등 성별된 삶 강조', meth: '• 신학적 포용성·유연성: 시대 변화 및 ‘신신학’ 조류 일부 수용\n• 공중 위생·절제·조혼 타파 등 생활 윤리 개량 중시', pres: '• 엄격주의(Rigorism) 치리: 담배·음주·주일 범계 시 수찬 정지 및 해임\n• 매년 전체 교인의 약 13% 치리·명부 제외(‘거룩한 소수’ 지향)' },
+      { group: 'mission', area: '10. 연도별 추이 및 의의', common: '• 1890년대 지도자반 → 1900년대 지역 확산 → 1916~20년대 부흥·학제화', meth: '• 20개 지방회·181개 구역 정례 운영, 사회 성화와 교회 민주화 선도\n→ ‘사회 구원’의 복음 실현', pres: '• 평양 1899년 17회→1907년 191회, 1936년 전국 2,344회(178,318명)\n→ ‘영혼 구원’의 복음 실현' }
+    ];
+
+    const TIMELINE_DATA = [
+      { period: '1888~1894', denom: 'pres', label: '장로교', region: '서울·서북부', desc: '의주 순회 전도 후 서울 여성 성경반 개설 및 헤론 부인 토요 재봉·성경반 운영', metric: '서울 2개 반 이상', src: 'KR (1895), p. 64' },
+      { period: '1894~1895', denom: 'meth', label: '감리교', region: '서울 (정동·종로·동막)', desc: '여성 전도인 6개월간 140회 집회 인도 및 50가정 심방, 주간 여성 예배 2회 운영', metric: '6개월간 140회 집회', src: 'KR (1895), p. 8, pp. 294–295' },
+      { period: '1895', denom: 'common', label: '장·감 합산', region: '전국 6개 도', desc: '선교 10주년 통계: 매 안식일 성경공부 회중 42개소(감 4, 장 8, 기타 30)', metric: '주일학교 9개소 (445명)', src: 'KR (1895), pp. 382–384' },
+      { period: '1896~1897', denom: 'meth', label: '감리교', region: '전국 (연회 보고)', desc: '정회원 229→305명, 학습인 588→1,074명, 평신도 사역자 18명 성경 과정 신설', metric: '주일학교 15개소 (970명)', src: 'KR (1897), p. 191' },
+      { period: '1899~1907', denom: 'pres', label: '장로교', region: '평양 선교지부', desc: '지역 사경회 폭발적 증가 및 한국인 자체 인도 비중 급증(1902년 81.3%)', metric: '17회 → 191회 (1만여 명)', src: '평양지부 사료 집계' },
+      { period: '1904~1910', denom: 'pres', label: '장로교', region: '선천·영남·호남', desc: '선천 ‘날 연보’ 탄생, 부산·대구 마가복음 배포, 전주 4~5등급 서면시험', metric: '1906 선천 여성 2,602명', src: 'KMF (1905~1910)' },
+      { period: '1916~1927', denom: 'common', label: '장·감 비교', region: '『기독신보』 17면', desc: '노회 강습회·면려회(장로교) 및 지방 대사경회·부인연합(감리교) 정착', metric: '총 43건 (장 22 · 감 19 · 연 2)', src: '『기독신보』(1916~1927)' },
+      { period: '1930~1936', denom: 'common', label: '장·감 분화', region: '평양·송도·전국', desc: '1930 평양 규모 대비, 1931 감리교 여성 14명 안수, 1936 장로교 전국 사경회', metric: '1936 장로교 2,344회(178,318명)', src: 'KMF (1931, 1937)' }
+    ];
+
+    let activeGroup = 'all';
+    let highlightCommon = false;
+    let activeDenom = 'all';
+    let kdsbChart = null;
+    let radarChart = null;
+
+    function formatLines(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+    }
+
+    function renderComparisonTable() {
+      const q = document.getElementById('table-search').value.trim().toLowerCase();
+      const tbody = document.getElementById('comparison-tbody');
+      const emptyEl = document.getElementById('table-empty');
+      const filtered = COMPARISON_ROWS.filter(r => {
+        if (activeGroup !== 'all' && r.group !== activeGroup) return false;
+        if (!q) return true;
+        return (r.area + r.common + r.meth + r.pres).toLowerCase().includes(q);
+      });
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="p-3 font-bold text-[#1b365d] align-top bg-slate-50/60">${formatLines(r.area)}</td>
+          <td class="p-3 text-slate-700 align-top leading-relaxed ${highlightCommon ? 'highlight-common' : ''}">${formatLines(r.common)}</td>
+          <td class="p-3 text-slate-700 align-top leading-relaxed">${formatLines(r.meth)}</td>
+          <td class="p-3 text-slate-700 align-top leading-relaxed">${formatLines(r.pres)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTimeline() {
+      const listEl = document.getElementById('timeline-list');
+      const filtered = TIMELINE_DATA.filter(item => activeDenom === 'all' || item.denom === activeDenom);
+      const badgeClass = {
+        meth: 'bg-blue-50 text-[#1b4965] border-blue-200',
+        pres: 'bg-rose-50 text-[#8c2f39] border-rose-200',
+        common: 'bg-amber-50 text-amber-800 border-amber-200'
+      };
+      listEl.innerHTML = filtered.map(item => `
+        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-white transition flex flex-col md:flex-row md:items-center gap-3">
+          <div class="md:w-32 shrink-0">
+            <div class="text-sm font-bold text-[#1b365d]">${item.period}</div>
+            <span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded border ${badgeClass[item.denom]}">${item.label}</span>
+          </div>
+          <div class="flex-1">
+            <div class="text-xs font-semibold text-slate-500">${item.region}</div>
+            <div class="text-sm text-slate-800">${item.desc}</div>
+          </div>
+          <div class="md:w-56 shrink-0 md:text-right">
+            <div class="text-xs font-bold text-slate-800">${item.metric}</div>
+            <div class="text-[11px] text-slate-500">${item.src}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function initCharts() {
+      // 레이더 차트 (교단별 성향)
+      radarChart = new Chart(document.getElementById('chart-radar-profile'), {
+        type: 'radar',
+        data: {
+          labels: ['정통 교리 수호', '교육과정 체계성', '대규모 대중 동원', '평신도·여성 의결권', '사회 개량·생활 윤리'],
+          datasets: [
+            { label: '감리교 사경회', data: [3, 5, 3, 5, 5], borderColor: '#1b4965', backgroundColor: 'rgba(27, 73, 101, 0.20)', borderWidth: 2.2, pointRadius: 4 },
+            { label: '장로교 사경회', data: [5, 3, 5, 2, 3], borderColor: '#8c2f39', backgroundColor: 'rgba(140, 47, 57, 0.16)', borderWidth: 2.2, borderDash: [5, 4], pointRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, font: { size: 10 } } } }
+        }
+      });
+
+      // 계층·남녀별 제도화 지향 비교 막대
+      new Chart(document.getElementById('chart-class-gender-score'), {
+        type: 'bar',
+        data: {
+          labels: ['평신도 민주적 의결권', '여성 직제·안수 개방성', '직분자 중심 제직 훈련', '여성의 대중 참여율'],
+          datasets: [
+            { label: '감리교', data: [5, 5, 3, 4], backgroundColor: '#1b4965' },
+            { label: '장로교', data: [2, 1, 5, 5], backgroundColor: '#8c2f39' }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { x: { min: 0, max: 5, ticks: { stepSize: 1 }, title: { display: true, text: '사료 기반 상대 강도 (1~5점)' } } }
+        }
+      });
+
+      // 평양지부 연도별 개최 횟수
+      new Chart(document.getElementById('chart-pyeongyang-trend'), {
+        type: 'bar',
+        data: {
+          labels: ['1899년', '1900년', '1902년', '1907년'],
+          datasets: [
+            { label: '선교사 인도(또는 초기 반)', data: [17, 25, 20, 0], backgroundColor: '#d4a373', stack: 's1' },
+            { label: '한국인 자체 인도', data: [0, 27, 87, 0], backgroundColor: '#8c2f39', stack: 's1' },
+            { label: '총 개최 횟수(세부 미분리)', data: [0, 0, 0, 191], backgroundColor: '#591c21', stack: 's1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, max: 220, title: { display: true, text: '개최 횟수 (회)' } } }
+        }
+      });
+
+      // 기독신보 보도 횟수
+      kdsbChart = new Chart(document.getElementById('chart-kidokshinbo'), {
+        type: 'bar',
+        data: {
+          labels: ['장로교 (장로회통신 등)', '감리교 (감리회통신 등)', '초교파·연합 사경회'],
+          datasets: [{ label: '보도 건수 (건)', data: [22, 19, 2], backgroundColor: ['#8c2f39', '#1b4965', '#64748b'] }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, max: 26, title: { display: true, text: '보도 건수 (총 43건)' } } }
+        }
+      });
+
+      // 1930년 평양 규모 대비
+      new Chart(document.getElementById('chart-1930-scale'), {
+        type: 'bar',
+        data: {
+          labels: ['감리교 평양 동서지방사경회', '장로교 평양 연합사경회(중간값)'],
+          datasets: [{ label: '참석 규모 (명)', data: [300, 6000], backgroundColor: ['#1b4965', '#8c2f39'] }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, max: 7500, title: { display: true, text: '참석 인원 (명)' } } }
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2200);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('직접 드래그하여 복사해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderComparisonTable();
+      renderTimeline();
+      initCharts();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active');
+            b.classList.add('bg-white', 'text-slate-700');
+          });
+          btn.classList.add('active');
+          btn.classList.remove('bg-white', 'text-slate-700');
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(target).classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('table-search').addEventListener('input', renderComparisonTable);
+      document.getElementById('toggle-common').addEventListener('click', (e) => {
+        highlightCommon = !highlightCommon;
+        e.target.textContent = highlightCommon ? '공통점 강조 해제' : '공통점 열 강조';
+        renderComparisonTable();
+      });
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.filter-chip').forEach(c => {
+            c.classList.remove('active');
+            c.classList.add('bg-white', 'text-slate-700');
+          });
+          chip.classList.add('active');
+          chip.classList.remove('bg-white', 'text-slate-700');
+          activeGroup = chip.getAttribute('data-group');
+          renderComparisonTable();
+        });
+      });
+
+      const btnDenom = document.getElementById('btn-kdsb-denom');
+      const btnRegion = document.getElementById('btn-kdsb-region');
+      btnDenom.addEventListener('click', () => {
+        btnDenom.className = 'px-2.5 py-1 bg-[#1b365d] text-white font-semibold';
+        btnRegion.className = 'px-2.5 py-1 bg-white text-slate-700 font-semibold';
+        kdsbChart.data.labels = ['장로교 (장로회통신 등)', '감리교 (감리회통신 등)', '초교파·연합 사경회'];
+        kdsbChart.data.datasets[0].data = [22, 19, 2];
+        kdsbChart.data.datasets[0].backgroundColor = ['#8c2f39', '#1b4965', '#64748b'];
+        kdsbChart.update();
+      });
+      btnRegion.addEventListener('click', () => {
+        btnRegion.className = 'px-2.5 py-1 bg-[#1b365d] text-white font-semibold';
+        btnDenom.className = 'px-2.5 py-1 bg-white text-slate-700 font-semibold';
+        kdsbChart.data.labels = ['평안도(평남·평북)', '경기도(경성·인천)', '황해도', '경상·전라 등 남부', '강원도'];
+        kdsbChart.data.datasets[0].data = [14, 12, 8, 5, 4];
+        kdsbChart.data.datasets[0].backgroundColor = ['#1b4965', '#2c6e91', '#488fb1', '#74a9c4', '#9ec2d6'];
+        kdsbChart.update();
+      });
+
+      document.querySelectorAll('.radar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.radar-btn').forEach(b => {
+            b.className = 'radar-btn px-2.5 py-1 bg-white text-slate-700 font-semibold';
+          });
+          btn.className = 'radar-btn px-2.5 py-1 bg-[#1b365d] text-white font-semibold';
+          const mode = btn.getAttribute('data-radar');
+          radarChart.data.datasets[0].hidden = (mode === 'pres');
+          radarChart.data.datasets[1].hidden = (mode === 'meth');
+          radarChart.update();
+        });
+      });
+
+      document.querySelectorAll('.tl-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tl-filter').forEach(b => {
+            b.className = 'tl-filter px-3 py-1 rounded-full text-xs font-semibold border border-slate-300 bg-white text-slate-700';
+          });
+          btn.className = 'tl-filter active px-3 py-1 rounded-full text-xs font-semibold border border-[#1b365d] bg-[#1b365d] text-white';
+          activeDenom = btn.getAttribute('data-denom');
+          renderTimeline();
+        });
+      });
+
+      document.getElementById('copy-url-btn').addEventListener('click', () => {
+        copyText(document.getElementById('gh-url-text').textContent.trim(), '예시 주소가 복사되었습니다.');
+      });
+    });
+  </script>
+</body>
+</html>
